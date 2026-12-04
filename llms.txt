@@ -1,0 +1,8 @@
+# Kumar's tools
+> Small free tools for people and their AI agents. No signup. Most run in your browser.
+
+By Kumar Miskin. Registry: https://kumar-miskin.github.io/tools/.well-known/tools.json
+MCP: run mcp.mjs from https://github.com/kumar-miskin/tools (stdio, no dependencies).
+
+## Tools
+- [pkgcheck](https://kumar-miskin.github.io/pkgcheck/): Find npm and PyPI packages that do not exist, are deprecated, or are major versions behind. MCP tool: check_packages. Source: https://github.com/kumar-miskin/pkgcheck
