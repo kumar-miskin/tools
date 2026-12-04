@@ -9,3 +9,7 @@ Small free tools for people and AI agents. No signup. Built with an AI coding ag
 - Not hosted: there is no remote MCP endpoint yet, because GitHub Pages is static.
 
 Note: `tools/pkgcheck/core.js` is a copy of the core from https://github.com/kumar-miskin/pkgcheck. Keep them in sync.
+
+## Lab tools
+`status: "lab"` tools are reachable by URL but not on the grid, in llms.txt, or in the MCP server. Promote by setting `"status": "live"` and running `node build.mjs`.
+- mcp-lint: /tools/mcp-lint/

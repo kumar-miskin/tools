@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcp-lint: check your MCP config for leaked keys and mistakes</title>
+<meta name="description" content="Paste your Claude Desktop, Cursor, Cline, Windsurf or Zed MCP config. Finds hardcoded API keys, leftover placeholders, wrong transport, and wildcard auto-approve. Runs in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a4bdb'/%3E%3Cpath d='M9 17l5 5 9-12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../../fonts/83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:url(../../fonts/70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2) format("woff2")}
+:root{--bg:#f7f7f8;--bg-soft:#fff;--surface:#fff;--surface-2:#f1f1f4;--text:#101014;--muted:#5f6068;--border:#1010141a;--border-strong:#10101438;--accent:#5a4bdb;--accent-strong:#4a3cc4;--accent-soft:#5a4bdb17;--accent-contrast:#fff;--shadow:0 20px 60px #1010141f;--bad:#c2362b;--bad-soft:#c2362b12;--ok:#1f8a4c;--ok-soft:#1f8a4c12;--warn:#a96a00;--warn-soft:#a96a0014;--nav-bg:#f7f7f8c7;
+--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0b10;--bg-soft:#10101a;--surface:#14141f;--surface-2:#1a1a28;--text:#edeef2;--muted:#9a9ba8;--border:#ffffff17;--border-strong:#ffffff29;--accent:#8f82ff;--accent-strong:#a89dff;--accent-soft:#8f82ff1f;--accent-contrast:#0b0b10;--shadow:0 20px 60px #00000073;--bad:#ff7a6e;--bad-soft:#ff7a6e17;--ok:#5fd38d;--ok-soft:#5fd38d14;--warn:#f0b75a;--warn-soft:#f0b75a14;--nav-bg:#0b0b10b8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b10;--bg-soft:#10101a;--surface:#14141f;--surface-2:#1a1a28;--text:#edeef2;--muted:#9a9ba8;--border:#ffffff17;--border-strong:#ffffff29;--accent:#8f82ff;--accent-strong:#a89dff;--accent-soft:#8f82ff1f;--accent-contrast:#0b0b10;--shadow:0 20px 60px #00000073;--bad:#ff7a6e;--bad-soft:#ff7a6e17;--ok:#5fd38d;--ok-soft:#5fd38d14;--warn:#f0b75a;--warn-soft:#f0b75a14;--nav-bg:#0b0b10b8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-strong)}code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;font:700 14px var(--mono);text-decoration:none}
+.brand{font:600 15px var(--mono);color:var(--text);text-decoration:none}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong);border-radius:999px;padding:8px 16px;font:600 14px var(--sans);color:var(--text);text-decoration:none;background:transparent;cursor:pointer}
+.pill:hover{border-color:var(--accent)}
+.pill.accent{color:var(--accent-strong)}
+.icon{width:38px;height:38px;padding:0;justify-content:center}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.hero{padding:64px 0 28px}
+h1{font-size:clamp(40px,7vw,68px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 14px;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font-size:clamp(18px,2.4vw,22px);color:var(--muted);max-width:640px;margin:0 0 6px}
+.drop{position:relative;margin-top:28px;background:var(--surface);border:2px dashed var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--shadow);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.chip{font:500 12px var(--mono);border:1px solid var(--border-strong);border-radius:8px;padding:3px 9px;background:var(--bg-soft);color:var(--muted)}
+.chip.live{color:var(--ok);border-color:var(--ok)}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);color:var(--text);padding:14px;font:14px/1.5 var(--mono)}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:12px 24px;font:600 16px var(--sans);cursor:pointer;background:var(--accent);color:var(--accent-contrast);box-shadow:0 8px 24px var(--accent-soft)}
+.btn:hover{box-shadow:0 12px 32px var(--accent-soft)}.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--border-strong);box-shadow:none}
+.ghost:hover{border-color:var(--accent);box-shadow:none}
+.hint{color:var(--muted);font-size:13px}
+kbd{font:500 12px var(--mono);border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--bg-soft)}
+#results{margin:26px 0 8px}
+.sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sum b{font-size:20px}
+.tag{font:600 12px var(--mono);border-radius:999px;padding:3px 10px}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.card{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card.bad{border-left-color:var(--bad)}.card.warn{border-left-color:var(--warn)}.card.ok{border-left-color:var(--ok)}
+.card .name{font:600 15px var(--mono);word-break:break-all}
+.card .meta{color:var(--muted);font:12px var(--mono);text-align:right}
+.card ul{grid-column:1/-1;margin:6px 0 0;padding-left:18px;color:var(--text)}
+.card li{margin:2px 0;overflow-wrap:anywhere}.card{min-width:0}html,body{overflow-x:hidden}
+section{padding:46px 0 0}
+h2{font-size:28px;letter-spacing:-.02em;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.box h3{margin:0 0 6px;font-size:17px}.box p{margin:0;color:var(--muted);font-size:15px}
+.num{font:700 13px var(--mono);color:var(--accent);margin-bottom:8px}
+pre{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.55;margin:10px 0}
+.limits li{color:var(--muted);margin:6px 0}
+footer{margin-top:64px;border-top:1px solid var(--border);padding:26px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+@media(max-width:560px){.wrap{padding:0 16px}.hero{padding-top:40px}.drop{padding:14px}.card{grid-template-columns:1fr}.card .meta{text-align:left}nav .pill.hide{display:none}}
+
+.search{display:flex;align-items:center;gap:14px;margin-top:26px}
+.search input{flex:1;max-width:520px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);padding:13px 20px;font:16px var(--sans);box-shadow:var(--shadow)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tool{display:block;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;transition:border-color .15s,transform .15s}
+.tool:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tool[hidden]{display:none}
+.tool-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.tool-name{font:600 18px var(--mono)}.tool p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.links{color:var(--muted)}.links li{margin:6px 0}
+#grid{margin-top:8px}
+.logo{flex-shrink:0}@media(max-width:560px){nav .brand+.brand{display:none}}</style></head><body>
+<nav><div class="wrap"><a class="logo" href="https://kumar-miskin.github.io/" title="Kumar Miskin">KM</a><a class="brand" href="../../">tools</a><span class="brand" style="color:var(--muted)">/ mcp-lint</span><span class="spacer"></span>
+<a class="pill accent" href="https://github.com/kumar-miskin/tools">GitHub</a><button class="pill icon" id="theme" aria-label="Toggle theme">&#9680;</button></div></nav>
+<main class="wrap">
+<header class="hero"><div class="eyebrow">Free &middot; No signup &middot; Nothing is uploaded</div>
+<h1>Is your MCP config <em>leaking a key?</em></h1>
+<p class="sub">Paste your MCP client config. Get a plain list of leaked keys, leftover placeholders, wrong transport and risky auto-approve.</p>
+<div class="drop" id="drop"><div class="drop-top"><span class="chip">claude_desktop_config.json</span><span class="chip">mcp.json</span><span class="chip">settings.json</span><span class="chip live">checked in your browser only</span></div>
+<textarea id="in" spellcheck="false" aria-label="Paste your MCP config" placeholder="Paste your config here, or drop the file."></textarea>
+<div class="actions"><button class="btn" id="go">Check config</button><button class="btn ghost" id="pick">Choose file</button><button class="btn ghost" id="ex">Try an example</button><input type="file" id="file" accept=".json,application/json,text/plain" hidden></div>
+<p class="hint" style="margin:12px 0 0">Tip: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check. Secrets found are shown masked.</p></div>
+<div id="results" aria-live="polite"></div></header>
+<section><div class="eyebrow">What it checks</div><h2>Mistakes that break servers or leak secrets</h2>
+<div class="grid"><div class="box"><div class="num">01</div><h3>Leaked secrets</h3><p>Keys and tokens for common services written into env, args or headers, and secrets in URLs.</p></div>
+<div class="box"><div class="num">02</div><h3>Setup mistakes</h3><p>No command or url, both set, wrong types, npx without -y, leftover placeholders.</p></div>
+<div class="box"><div class="num">03</div><h3>Risky approval</h3><p>Wildcard auto-approve, auth sent over plain http, names that collide ignoring case.</p></div></div></section>
+<section><div class="eyebrow">For agents</div><h2>Same check as an MCP tool</h2><p class="sub" style="font-size:16px">The tool is <code>lint_mcp_config</code> once this tool is promoted to the hub's MCP server. Until then, import <a href="core.js">core.js</a> (<code>lint(text)</code> returns <code>{servers, issues}</code>).</p></section>
+<section><div class="eyebrow">Honest limits</div><h2>What it cannot tell you</h2><ul class="limits"><li>Secret detection uses known key formats and secret-looking names. It can miss an unusual key and can flag a harmless value.</li><li>It does not start your servers or check that a package exists. Use <a href="https://kumar-miskin.github.io/pkgcheck/">pkgcheck</a> for package names.</li><li>Clients differ. A field one client ignores may matter in another.</li></ul></section>
+</main>
+<footer><div class="wrap"><span>By <a href="https://kumar-miskin.github.io/">Kumar Miskin</a>, built with an AI coding agent. MIT licensed. <a href="https://github.com/kumar-miskin/tools">Source</a></span><span>Cookie-free page view counter (GoatCounter). Your config never leaves this page.</span></div></footer>
+<script type="module">
+import {lint} from './core.js';
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EX=JSON.stringify({mcpServers:{github:{command:"npx",args:["@modelcontextprotocol/server-github"],env:{GITHUB_TOKEN:"ghp_EXAMPLEEXAMPLEEXAMPLEEXAMPLE123456"}},search:{command:"node",args:["search.js"],env:{API_KEY:"<your-api-key>"},autoApprove:["*"]},remote:{url:"http://example.com/mcp",headers:{Authorization:"Bearer example-token-123456"}}}},null,2);
+const cls={error:'bad',warn:'warn',info:'ok'};
+function run(){const t=$('in').value.trim();if(!t){$('results').innerHTML='<p class="hint">Paste a config or drop a file first.</p>';return}
+const r=lint(t);const e=r.issues.filter(i=>i.level==='error').length,w=r.issues.filter(i=>i.level==='warn').length;
+const by={};for(const i of r.issues)(by[i.server??'(file)']??=[]).push(i);
+let h='<div class="sum"><b>'+r.servers+' server'+(r.servers===1?'':'s')+' checked</b>'+(e?'<span class="tag bad">'+e+' error'+(e>1?'s':'')+'</span>':'')+(w?'<span class="tag warn">'+w+' warning'+(w>1?'s':'')+'</span>':'')+(!e&&!w?'<span class="tag ok">no problems found</span>':'')+'</div>';
+for(const [name,list] of Object.entries(by)){const top=list.some(i=>i.level==='error')?'bad':list.some(i=>i.level==='warn')?'warn':'ok';
+h+='<div class="card '+top+'"><span class="name">'+esc(name)+'</span><span class="meta">'+list.length+' issue'+(list.length>1?'s':'')+'</span><ul>'+list.map(i=>'<li><b>'+i.level+'</b>: '+esc(i.msg)+'</li>').join('')+'</ul></div>'}
+$('results').innerHTML=h;$('results').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('go').onclick=run;$('ex').onclick=()=>{$('in').value=EX;run()};$('pick').onclick=()=>$('file').click();
+async function load(f){if(f){$('in').value=await f.text();run()}}$('file').onchange=e=>load(e.target.files[0]);
+const d=$('drop');['dragenter','dragover'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove('over')}));d.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
+$('theme').onclick=()=>{const c=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=c==='dark'?'light':'dark'};
+</script>
+<script data-goatcounter="https://miskinkp.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
