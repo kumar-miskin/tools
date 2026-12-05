@@ -42,6 +42,22 @@
         "handler": "tools/mcp-lint/agent.mjs",
         "description": "Lint an MCP client config (mcpServers/servers/context_servers JSON string) for hardcoded secrets, placeholders, transport mistakes and wildcard auto-approve. Secrets are masked in output."
       }
+    },
+    {
+      "id": "pdf2md",
+      "name": "pdf2md",
+      "summary": "Drop a text PDF and get headings, lists and paragraphs as clean Markdown, converted in your browser. Nothing is uploaded.",
+      "tags": [
+        "pdf",
+        "markdown",
+        "llm",
+        "notes"
+      ],
+      "status": "lab",
+      "added": "2026-12-04",
+      "human_url": "https://kumar-miskin.github.io/tools/tools/pdf2md/",
+      "source": "https://github.com/kumar-miskin/tools",
+      "agent": null
     }
   ]
 }
